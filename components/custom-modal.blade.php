@@ -66,5 +66,60 @@ $maxWidthClass = match ($maxWidth) {
             el.classList.remove('flex');
         }, 200);
     }
+
+    // Auto-bind click events for elements with data-modal-target or data-modal-close
+    document.addEventListener('click', function(e) {
+        // Handle trigger buttons
+        const trigger = e.target.closest('[data-modal-target]');
+        if (trigger) {
+            e.preventDefault();
+            const targetId = trigger.getAttribute('data-modal-target');
+            const modal = document.getElementById(targetId);
+            if (!modal) return;
+
+            // 1. Auto-fill inputs/textareas/selects based on data-fill-*
+            Array.from(trigger.attributes).forEach(attr => {
+                if (attr.name.startsWith('data-fill-')) {
+                    const fieldName = attr.name.replace('data-fill-', '');
+                    const fieldValue = attr.value;
+                    const field = modal.querySelector(`[name="${fieldName}"], #${fieldName}`);
+                    if (field) {
+                        field.value = fieldValue;
+                    }
+                }
+            });
+
+            // 2. Auto-set form action if data-form-action is set
+            const formAction = trigger.getAttribute('data-form-action');
+            if (formAction) {
+                const form = modal.querySelector('form');
+                if (form) {
+                    form.action = formAction;
+                }
+            }
+
+            // 3. Auto-set text contents if data-text-* is set
+            Array.from(trigger.attributes).forEach(attr => {
+                if (attr.name.startsWith('data-text-')) {
+                    const textId = attr.name.replace('data-text-', '');
+                    const textValue = attr.value;
+                    const textEl = modal.querySelector(`#${textId}, .${textId}`);
+                    if (textEl) {
+                        textEl.textContent = textValue;
+                    }
+                }
+            });
+
+            openModal(targetId);
+        }
+
+        // Handle dismiss buttons
+        const dismiss = e.target.closest('[data-modal-close]');
+        if (dismiss) {
+            e.preventDefault();
+            const targetId = dismiss.getAttribute('data-modal-close') || dismiss.closest('.modal-overlay')?.id;
+            if (targetId) closeModal(targetId);
+        }
+    });
 </script>
 @endonce

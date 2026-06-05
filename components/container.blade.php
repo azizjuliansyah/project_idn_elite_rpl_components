@@ -6,8 +6,8 @@
 @php
 $sizes = [
     'sm' => 'max-w-3xl',
-    'md' => 'max-w-4xl pt-6',
-    'lg' => 'max-w-7xl pt-6',
+    'md' => 'max-w-4xl py-3',
+    'lg' => 'max-w-7xl py-3',
 ];
 
 $widthClass = $sizes[$size] ?? $sizes['lg'];
